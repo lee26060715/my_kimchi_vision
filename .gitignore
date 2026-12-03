@@ -1,0 +1,81 @@
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Virtual Environment
+.venv/
+venv/
+env/
+
+# Environment Variables
+.env
+.env.*
+!.env.example
+
+# IDE
+.vscode/
+.idea/
+
+# AI - Dataset (NDA)
+**/data/
+**/datasets/
+**/images/
+**/labels/
+**/manifests/
+**/daily_csv/
+
+# AI - Model Weights
+*.pt
+*.pth
+*.onnx
+*.engine
+*.joblib
+
+# AI - Training Outputs
+**/runs/
+**/outputs/
+**/checkpoints/
+
+# Images and Videos (NDA)
+*.jpg
+*.jpeg
+*.png
+*.bmp
+*.webp
+*.mp4
+*.avi
+
+# Labeling History
+dataset_manifest.csv
+label_history.csv
+
+# Compressed Files
+*.zip
+*.tar
+*.gz
+
+# Django
+db.sqlite3
+**/media/
+**/staticfiles/
+
+# Lakehouse
+**/lakehouse/
+*.parquet
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# NDA - Internal Project Records
+/AI/presentation/
+/AI/prj07/qa_csv/
+/AI/prj07/reports/
+/AI/prj08/reports/
+/AI/prj08/splits/
+**/git_commit_log.md
