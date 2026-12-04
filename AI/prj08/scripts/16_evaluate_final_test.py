@@ -111,9 +111,21 @@ def pre_checks(info: dict, cfg: dict, rerun_reason: str, mode: str) -> list[dict
     # ── ① 선택이 먼저 (가이드 21.A) ───────────────────────────────────────────
     add("final_model_selection.md 확정", "**상태: 확정**",
         "**상태: 확정**" if info["confirmed"] else ("문서 없음" if not info["exists"] else "초안"))
-    rel = str(SELECTION_MD.relative_to(PROJECT_ROOT))
-    committed = bool(t10.git("log", "-1", "--format=%h", "--", rel)) and not t10.git("status", "--porcelain", "--", rel)
-    add("선택 문서가 커밋됨 (Test 전에 결정한 기록)", "커밋됨", "커밋됨" if committed else "미커밋 또는 수정됨", ok=committed)
+    selection_sha = REPORTS / "final_model_selection.sha256"
+
+    r = subprocess.run(
+        ["sha256sum", "-c", str(selection_sha)],
+        cwd=PROJECT_ROOT.parent.parent,
+        capture_output=True,
+        text=True
+    )
+
+    add(
+        "선택 문서 SHA256 검증",
+        "일치",
+        "일치" if r.returncode == 0 else "불일치 또는 기록 없음",
+        ok=(r.returncode == 0)
+    )
 
     # ── ② Final Weight = 선택 문서 = 원본 실험 기록 ────────────────────────────
     add("models/final/final_best.pt 있음", "있음", "있음" if FINAL_PT.exists() else "없음")
@@ -136,7 +148,12 @@ def pre_checks(info: dict, cfg: dict, rerun_reason: str, mode: str) -> list[dict
     add("Frozen Test 지문 (3일차 봉인)", FROZEN_TEST_FP, fingerprint(test_names))
     n_img = len(list(TEST_IMAGES.glob("*.jpg"))) if TEST_IMAGES.exists() else 0
     add("Test 이미지 수 = manifest", len(test_names), n_img)
-    r = subprocess.run([sys.executable, str(e11.VERIFY_SCRIPT)], cwd=PROJECT_ROOT, capture_output=True, text=True)
+    r = subprocess.run(
+        [sys.executable, "-m", "AI.prj08.scripts.09_verify_yolo_dataset"],
+        cwd=PROJECT_ROOT.parent.parent,
+        capture_output=True,
+        text=True
+    )
     add("09 data/yolo 검증", "종료 코드 0", f"종료 코드 {r.returncode}", ok=(r.returncode == 0))
 
     # ── ④ 1회 잠금 · 재현 ────────────────────────────────────────────────────

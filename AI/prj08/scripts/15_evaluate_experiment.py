@@ -88,7 +88,12 @@ def pre_checks(cfg, base, best, md) -> list[dict]:
     _, schema = read_manifest(PROJECT_ROOT / "manifests" / "split_manifest.csv")
     add("manifest 스키마", "v2", schema)
     add("Dataset Version = Baseline", base["dataset_version"], cfg["dataset_version"])
-    r = subprocess.run([sys.executable, str(e11.VERIFY_SCRIPT)], cwd=PROJECT_ROOT, capture_output=True, text=True)
+    r = subprocess.run(
+        [sys.executable, "-m", "AI.prj08.scripts.09_verify_yolo_dataset"],
+        cwd=PROJECT_ROOT.parent.parent,
+        capture_output=True,
+        text=True
+    )
     add("09 data/yolo 검증", "종료 코드 0", f"종료 코드 {r.returncode}", ok=(r.returncode == 0))
     need = ["baseline_metrics.csv", "baseline_class_check.csv", "baseline_val_image_check.csv"]
     miss = [n for n in need if not (REPORTS / n).exists()]
