@@ -1,4 +1,4 @@
-path: data/yolo
+path: /home/user1/kimchi_vision/AI/prj08/data/yolo
 
 train: images/train
 val: images/val

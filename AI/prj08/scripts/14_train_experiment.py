@@ -79,7 +79,12 @@ def pre_checks(cfg: dict, base: dict, env: dict, mode: str) -> list[dict]:
     add("manifest 스키마", "v2", schema)
     add("Dataset Version = Baseline", base["dataset_version"], cfg["dataset_version"])
     add("라벨 지문", cfg["label_fingerprint"], t10.label_fingerprint(LABEL_DIR) if LABEL_DIR.exists() else "라벨 폴더 없음")
-    r = subprocess.run([sys.executable, str(VERIFY_SCRIPT)], cwd=PROJECT_ROOT, capture_output=True, text=True)
+    r = subprocess.run(
+    [sys.executable, "-m", "AI.prj08.scripts.09_verify_yolo_dataset"],
+    cwd=PROJECT_ROOT.parent.parent,
+    capture_output=True,
+    text=True
+)
     last = (r.stdout.strip().splitlines() or ["(출력 없음)"])[-1].strip()
     add("09 data/yolo 검증", "종료 코드 0", f"종료 코드 {r.returncode} · {last}", ok=(r.returncode == 0))
     add("시작 가중치 있음", cfg["model"], cfg["model"] if (PROJECT_ROOT / cfg["model"]).exists() else "없음")
