@@ -535,3 +535,50 @@ git diff --cached --name-only | grep -iE '\.png$'
 - **넘기는 할 일**: Class · 날짜 균형 검증 세트 · 두 Class 기준 재정리 → `kimchi_v2` · 갈변 데이터 · Negative 사진 · 현장 속도
 
 </details>
+
+## 개인 프로젝트 재학습 및 최종 평가 (2026-12-04)
+
+기존 팀 프로젝트의 데이터셋과 학습 설정을 기반으로 개인 프로젝트 환경에서 모델을 재학습하고 평가하였다.
+
+### 최종 모델
+
+| 항목 | 설정 |
+|---|---|
+| Model | YOLO11n |
+| Experiment | exp001 |
+| Dataset | kimchi_v1 |
+| Train / Val / Test | 600 / 74 / 80 |
+| Image Size | 1280 |
+| Epochs | 50 |
+| Batch Size | 16 |
+| Optimizer | AdamW |
+| Seed | 42 |
+| Final Weight | `models/final/final_best.pt` |
+
+### 최종 평가 결과
+
+| Metric | Validation | Frozen Test |
+|---|---:|---:|
+| Precision | 0.7654 | 0.6604 |
+| Recall | 0.7150 | 0.4904 |
+| mAP50 | 0.7542 | 0.5701 |
+| mAP50-95 | 0.6505 | 0.4433 |
+| Recall (conf 0.25) | 0.8278 | 0.6059 |
+
+### 결과 및 한계
+
+- 데이터셋 복원, 무결성 검증, Smoke Test, 본 학습, Validation 평가 및 Frozen Test 평가를 완료하였다.
+- Validation 결과를 기반으로 exp001을 최종 모델로 선정하였다.
+- Frozen Test에서 Validation 대비 성능 하락을 확인하였다.
+- 작은 객체 미검출, 나뭇가지 미검출, 나뭇잎·종이 오검출 및 갈변 검출 성능이 주요 한계이다.
+- Validation과 Test의 클래스 분포 차이가 존재하며, 성능 하락의 정확한 원인은 추가 분석이 필요하다.
+- Frozen Test 결과를 이용한 추가 학습 및 모델 재선정은 수행하지 않는다.
+- 최종 모델은 교육용 AI 서빙 시스템 개발에 사용하며, 실제 생산 환경 적용에는 별도의 검증이 필요하다.
+
+### 보안
+
+원본 이미지, 라벨, 모델 가중치 및 상세 실험 보고서는 NDA 보호를 위해 Git 저장소에 포함하지 않는다.
+
+### 다음 개발 단계
+
+최종 모델을 기반으로 Django REST Framework, FastAPI, PostgreSQL 및 Lakehouse를 연계한 이물 검사 시스템을 구축한다.
