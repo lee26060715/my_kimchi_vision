@@ -115,3 +115,28 @@ class InspectionCreateSerializer(serializers.Serializer):
             )
 
         return value
+
+class DeviceSerializer(serializers.ModelSerializer):
+    id = serializers.IntegerField(
+        source="device_id", read_only=True
+    )
+    name = serializers.CharField(
+        source="device_name", read_only=True
+    )
+
+    class Meta:
+        model = Device
+        fields = ("id", "name")
+
+
+class AIModelSerializer(serializers.ModelSerializer):
+    id = serializers.IntegerField(
+        source="model_id", read_only=True
+    )
+    name = serializers.CharField(
+        source="model_name", read_only=True
+    )
+
+    class Meta:
+        model = AIModel
+        fields = ("id", "name")

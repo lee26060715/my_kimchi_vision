@@ -3,6 +3,8 @@ import logging
 from rest_framework import mixins, viewsets, status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
+from .models import Device, AIModel
+from .serializers import DeviceSerializer, AIModelSerializer
 
 from .models import InspectionJob
 from .serializers import (
@@ -70,3 +72,22 @@ class InspectionViewSet(
             output_serializer.data,
             status=status.HTTP_201_CREATED,
         )
+
+class DeviceViewSet(
+    mixins.ListModelMixin,
+    viewsets.GenericViewSet,
+):
+    queryset = Device.objects.all().order_by("device_id")
+    serializer_class = DeviceSerializer
+    permission_classes = [IsAuthenticated]
+    pagination_class = None
+
+
+class AIModelViewSet(
+    mixins.ListModelMixin,
+    viewsets.GenericViewSet,
+):
+    queryset = AIModel.objects.all().order_by("model_id")
+    serializer_class = AIModelSerializer
+    permission_classes = [IsAuthenticated]
+    pagination_class = None
