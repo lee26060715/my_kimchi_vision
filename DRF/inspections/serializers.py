@@ -1,4 +1,6 @@
 from rest_framework import serializers
+from django.conf import settings
+from .models import Device, AIModel
 
 from .models import (
     InspectionJob,
@@ -80,3 +82,36 @@ class InspectionJobSerializer(serializers.ModelSerializer):
             "error_message",
             "result",
         )
+
+class InspectionCreateSerializer(serializers.Serializer):
+    device_id = serializers.PrimaryKeyRelatedField(
+        queryset=Device.objects.all(),
+        source="device"
+    )
+
+    model_id = serializers.PrimaryKeyRelatedField(
+        queryset=AIModel.objects.all(),
+        source="model"
+    )
+
+    sample_key = serializers.ChoiceField(
+        choices=["sample01"]
+    )
+
+    def validate_sample_key(self, value):
+        image_path = settings.BASE_DIR / "samples" / f"{value}.jpg"
+
+        if not image_path.is_file():
+            raise serializers.ValidationError(
+                "샘플 이미지가 존재하지 않습니다."
+            )
+
+        return value
+    
+    def validate_model_id(self, value):
+        if value.model_key != "kimchi_mock_v1":
+            raise serializers.ValidationError(
+                "현재는 Mock 모델만 지원합니다."
+            )
+
+        return value
