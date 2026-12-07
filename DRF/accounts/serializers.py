@@ -41,3 +41,14 @@ class SignupSerializer(serializers.ModelSerializer):
         validated_data.pop("password_confirm")
 
         return User.objects.create_user(**validated_data)
+
+class UserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = (
+            "id",
+            "username",
+            "email",
+            "is_staff",
+        )
+        read_only_fields = fields
