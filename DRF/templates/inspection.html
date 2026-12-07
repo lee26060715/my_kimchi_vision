@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}배추 검사 | KIMCHI VISION{% endblock %}
+
+{% block content %}
+<section>
+    <h2>배추 품질 검사</h2>
+
+    <p id="user-info">사용자 인증 확인 중...</p>
+
+    <p>AI 기반 배추 품질 검사 화면입니다.</p>
+
+    <p>검사 기능 구현 예정</p>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/api.js' %}"></script>
+<script src="{% static 'js/auth.js' %}"></script>
+
+<script>
+    async function initializePage() {
+        const user = await requireAuth();
+
+        if (!user) {
+            return;
+        }
+
+        document.getElementById("user-info").textContent =
+            user.username + "님, 환영합니다.";
+    }
+
+    initializePage();
+</script>
+{% endblock %}

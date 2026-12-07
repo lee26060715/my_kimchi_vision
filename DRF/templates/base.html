@@ -1,0 +1,35 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {% block title %}KIMCHI VISION{% endblock %}
+    </title>
+
+    <link rel="stylesheet"
+          href="{% static 'css/styles.css' %}">
+
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+    <header class="site-header">
+        <h1>KIMCHI VISION</h1>
+        <p>AI 기반 배추 품질 검사 시스템</p>
+    </header>
+
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <p>KIMCHI VISION | AI Inspection System</p>
+    </footer>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

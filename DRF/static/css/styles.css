@@ -1,0 +1,190 @@
+/* 1. 공통 색상 */
+:root {
+    --color-primary: #166534;
+    --color-header: #1e293b;
+    --color-background: #f1f5f9;
+    --color-surface: #ffffff;
+    --color-text: #1e293b;
+    --color-muted: #64748b;
+    --color-border: #cbd5e1;
+
+    --color-ok: #16a34a;
+    --color-ng: #dc2626;
+    --color-unknown: #64748b;
+}
+
+/* 2. 기본 스타일 초기화 */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+
+    font-family: "Malgun Gothic", Arial, sans-serif;
+    background-color: var(--color-background);
+    color: var(--color-text);
+    line-height: 1.6;
+}
+
+/* 3. 공통 헤더 */
+.site-header {
+    background-color: var(--color-header);
+    color: white;
+    padding: 20px 40px;
+}
+
+.site-header h1 {
+    margin: 0;
+    font-size: 26px;
+}
+
+.site-header p {
+    margin: 4px 0 0;
+    font-size: 14px;
+    color: #cbd5e1;
+}
+
+/* 4. 공통 콘텐츠 영역 */
+.container {
+    flex: 1;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 20px;
+}
+
+/* 5. 로그인 및 회원가입 카드 */
+.auth-card {
+    width: 100%;
+    max-width: 420px;
+    margin: 40px auto;
+    padding: 32px;
+
+    background-color: var(--color-surface);
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+.auth-card h2 {
+    margin-top: 0;
+    margin-bottom: 8px;
+}
+
+.auth-card p {
+    color: var(--color-muted);
+    font-size: 14px;
+}
+
+/* 6. 입력 폼 */
+.form-group {
+    margin-bottom: 18px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+input,
+select {
+    width: 100%;
+    padding: 12px;
+
+    font: inherit;
+    font-size: 14px;
+    color: var(--color-text);
+
+    background-color: white;
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+}
+
+input:focus,
+select:focus {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 1px;
+}
+
+/* 7. 버튼 */
+button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 6px;
+
+    background-color: var(--color-primary);
+    color: white;
+
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+    background-color: #14532d;
+}
+
+button:disabled {
+    background-color: #94a3b8;
+    cursor: not-allowed;
+}
+
+.auth-card button {
+    width: 100%;
+}
+
+/* 8. 링크 */
+a {
+    color: var(--color-primary);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* 9. 공통 메시지 */
+.message-success {
+    color: var(--color-ok);
+}
+
+.message-error {
+    color: var(--color-ng);
+}
+
+/* 10. 공통 푸터 */
+.site-footer {
+    padding: 20px;
+    text-align: center;
+    color: var(--color-muted);
+    font-size: 13px;
+}
+
+/* 11. 작은 화면 대응 */
+@media (max-width: 600px) {
+    .site-header {
+        padding: 16px 20px;
+    }
+
+    .container {
+        padding: 20px 16px;
+    }
+
+    .auth-card {
+        margin: 20px auto;
+        padding: 24px;
+    }
+}
+
+.auth-card .message-success {
+    color: var(--color-ok);
+}
+
+.auth-card .message-error {
+    color: var(--color-ng);
+}
