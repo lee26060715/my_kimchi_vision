@@ -6,4 +6,5 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/v1/", include("inspections.urls")),
     path("api-auth/", include("rest_framework.urls")),
+    path("api/auth/", include("accounts.urls")),
 ]
