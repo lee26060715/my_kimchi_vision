@@ -6,31 +6,79 @@
 {% block content %}
 <section>
     <h2>배추 품질 검사</h2>
-
     <p id="user-info">사용자 인증 확인 중...</p>
 
-    <p>AI 기반 배추 품질 검사 화면입니다.</p>
+    <div class="panel">
+        <div class="inspection-controls">
 
-    <p>검사 기능 구현 예정</p>
+            <div class="form-group">
+                <label for="device-select">검사 장치</label>
+                <select id="device-select">
+                    <option value="">장치 선택</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="model-select">AI 모델</label>
+                <select id="model-select">
+                    <option value="">모델 선택</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="sample-select">검사 이미지</label>
+                <select id="sample-select">
+                    <option value="sample01">sample01</option>
+                </select>
+            </div>
+
+        </div>
+
+        <button id="analyze-btn" disabled>
+            검사 시작
+        </button>
+
+        <p id="inspection-message" role="status"></p>
+    </div>
+
+    <div class="inspection-layout">
+
+        <div class="panel">
+            <h3>검사 이미지</h3>
+
+            <div class="image-placeholder">
+                <p>이미지 표시 연동 예정</p>
+            </div>
+
+            <img id="inspection-image" alt="검사 이미지" hidden>
+            <canvas id="bbox-canvas" hidden></canvas>
+        </div>
+
+        <div class="panel">
+            <h3>검사 결과</h3>
+
+            <div id="result-text" class="result-box">
+                검사 대기 중
+            </div>
+
+            <h4>검출된 결함</h4>
+
+            <div id="result-details">
+                검사 결과가 없습니다.
+            </div>
+        </div>
+
+    </div>
+
+    <p class="mock-notice">
+        ※ 현재 Mock 모델을 사용하는 테스트 환경입니다.
+    </p>
+
 </section>
 {% endblock %}
 
 {% block scripts %}
 <script src="{% static 'js/api.js' %}"></script>
 <script src="{% static 'js/auth.js' %}"></script>
-
-<script>
-    async function initializePage() {
-        const user = await requireAuth();
-
-        if (!user) {
-            return;
-        }
-
-        document.getElementById("user-info").textContent =
-            user.username + "님, 환영합니다.";
-    }
-
-    initializePage();
-</script>
+<script src="{% static 'js/inspection.js' %}"></script>
 {% endblock %}

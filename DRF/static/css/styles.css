@@ -188,3 +188,92 @@ a:hover {
 .auth-card .message-error {
     color: var(--color-ng);
 }
+
+/* 12. 공통 패널 */
+.panel {
+    background-color: var(--color-surface);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.panel h3 {
+    margin-top: 0;
+}
+
+/* 13. 검사 조건 선택 영역 */
+.inspection-controls {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+#analyze-btn {
+    width: 100%;
+}
+
+/* 14. 검사 결과 레이아웃 */
+.inspection-layout {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 20px;
+}
+
+.image-placeholder {
+    min-height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #e2e8f0;
+    border-radius: 8px;
+    color: var(--color-muted);
+}
+
+/* 15. 판정 결과 */
+.result-box {
+    padding: 24px;
+    border-radius: 8px;
+    text-align: center;
+    font-size: 28px;
+    font-weight: bold;
+    background-color: #f1f5f9;
+    color: var(--color-muted);
+}
+
+.result-ok {
+    background-color: #dcfce7;
+    color: var(--color-ok);
+}
+
+.result-ng {
+    background-color: #fee2e2;
+    color: var(--color-ng);
+}
+
+.result-unknown {
+    background-color: #e2e8f0;
+    color: var(--color-unknown);
+}
+
+/* 16. 결함 목록 */
+.detection-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.mock-notice {
+    font-size: 13px;
+    color: var(--color-muted);
+}
+
+/* 17. 검사 화면 모바일 대응 */
+@media (max-width: 700px) {
+    .inspection-controls,
+    .inspection-layout {
+        grid-template-columns: 1fr;
+    }
+}
