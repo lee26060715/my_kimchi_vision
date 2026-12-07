@@ -1,3 +1,11 @@
+import pandas as pd
+
+from django.conf import settings
+from rest_framework.views import APIView
+from rest_framework.permissions import IsAdminUser
+
+from .serializers import StatisticsQuerySerializer
+
 import logging
 
 from rest_framework import mixins, viewsets, status
@@ -91,3 +99,142 @@ class AIModelViewSet(
     serializer_class = AIModelSerializer
     permission_classes = [IsAuthenticated]
     pagination_class = None
+
+class DailyStatisticsView(APIView):
+    permission_classes = [IsAdminUser]
+
+    def get(self, request):
+        # 1. 요청 날짜 검증
+        serializer = StatisticsQuerySerializer(
+            data=request.query_params
+        )
+        serializer.is_valid(raise_exception=True)
+
+        start_date = serializer.validated_data[
+            "start_date"
+        ].isoformat()
+
+        end_date = serializer.validated_data[
+            "end_date"
+        ].isoformat()
+
+        # 2. Data Mart 경로 설정
+        file_path = (
+            settings.BASE_DIR
+            / "lakehouse"
+            / "gold"
+            / "mart_daily.parquet"
+        )
+
+        # 3. 파일 존재 여부 확인
+        if not file_path.is_file():
+            return Response(
+                {"detail": "통계 데이터가 아직 생성되지 않았습니다."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        # 4. Parquet 데이터 읽기
+        df = pd.read_parquet(file_path)
+
+        # 5. 날짜 범위 필터링
+        df = df.loc[
+            (df["date"] >= start_date)
+            & (df["date"] <= end_date)
+        ].sort_values("date")
+
+        # 6. 응답 데이터 생성
+        results = []
+
+        for row in df.itertuples(index=False):
+            ok = int(row.ok_count)
+            ng = int(row.ng_count)
+
+            denominator = ok + ng
+
+            ng_rate = (
+                round(ng / denominator * 100, 2)
+                if denominator > 0
+                else None
+            )
+
+            results.append({
+                "date": row.date,
+                "total": int(row.total_count),
+                "ok": ok,
+                "ng": ng,
+                "unknown": int(row.unknown_count),
+                "ng_rate": ng_rate,
+                "detection_count": int(row.detection_count),
+            })
+
+        return Response(
+            results,
+            status=status.HTTP_200_OK,
+        )
+
+class DefectStatisticsView(APIView):
+    permission_classes = [IsAdminUser]
+
+    def get(self, request):
+        # 1. 요청 날짜 검증
+        serializer = StatisticsQuerySerializer(
+            data=request.query_params
+        )
+        serializer.is_valid(raise_exception=True)
+
+        start_date = serializer.validated_data[
+            "start_date"
+        ].isoformat()
+
+        end_date = serializer.validated_data[
+            "end_date"
+        ].isoformat()
+
+        # 2. Data Mart 경로 설정
+        file_path = (
+            settings.BASE_DIR
+            / "lakehouse"
+            / "gold"
+            / "mart_defect.parquet"
+        )
+
+        # 3. 파일 존재 여부 확인
+        if not file_path.is_file():
+            return Response(
+                {"detail": "통계 데이터가 아직 생성되지 않았습니다."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        # 4. Parquet 데이터 읽기
+        df = pd.read_parquet(file_path)
+
+        # 5. 날짜 범위 필터링
+        df = df.loc[
+            (df["date"] >= start_date)
+            & (df["date"] <= end_date)
+        ]
+
+        # 6. 결함 유형별 검출 건수 합산
+        grouped = df.groupby(
+            ["class_id", "class_name"],
+            as_index=False,
+        ).agg(
+            detection_count=("detection_count", "sum")
+        )
+
+        grouped = grouped.sort_values("class_id")
+
+        # 7. 응답 데이터 생성
+        results = []
+
+        for row in grouped.itertuples(index=False):
+            results.append({
+                "class_id": int(row.class_id),
+                "class_name": row.class_name,
+                "detection_count": int(row.detection_count),
+            })
+
+        return Response(
+            results,
+            status=status.HTTP_200_OK,
+        )

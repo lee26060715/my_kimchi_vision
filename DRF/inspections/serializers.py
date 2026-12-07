@@ -140,3 +140,15 @@ class AIModelSerializer(serializers.ModelSerializer):
     class Meta:
         model = AIModel
         fields = ("id", "name")
+
+class StatisticsQuerySerializer(serializers.Serializer):
+    start_date = serializers.DateField()
+    end_date = serializers.DateField()
+
+    def validate(self, attrs):
+        if attrs["start_date"] > attrs["end_date"]:
+            raise serializers.ValidationError(
+                "시작 날짜는 종료 날짜보다 늦을 수 없습니다."
+            )
+
+        return attrs
