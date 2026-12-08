@@ -17,6 +17,7 @@ async function refreshAccessToken() {
 
     const response = await fetch("/api/auth/refresh/", {
         method: "POST",
+        credentials: "omit",
         headers: {
             "Content-Type": "application/json"
         },
@@ -39,15 +40,26 @@ async function refreshAccessToken() {
 async function apiFetch(url, options = {}) {
     const headers = new Headers(options.headers || {});
 
-    const access = localStorage.getItem("access");
+    let access = localStorage.getItem("access");
 
-    if (access) {
-        headers.set("Authorization", `Bearer ${access}`);
+    // Access Token이 없으면 요청 전에 갱신
+    if (!access) {
+        const refreshed = await refreshAccessToken();
+
+        if (!refreshed) {
+            logout();
+            throw new Error("로그인이 필요합니다.");
+        }
+
+        access = localStorage.getItem("access");
     }
+
+    headers.set("Authorization", `Bearer ${access}`);
 
     let response = await fetch(url, {
         ...options,
-        headers: headers
+        headers: headers,
+        credentials: "omit"
     });
 
     // 4. 인증 실패 시 토큰 갱신
@@ -66,7 +78,8 @@ async function apiFetch(url, options = {}) {
         // 5. 갱신된 토큰으로 한 번만 재요청
         response = await fetch(url, {
             ...options,
-            headers: headers
+            headers: headers,
+            credentials: "omit"
         });
 
         if (response.status === 401) {
