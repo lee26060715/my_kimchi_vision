@@ -20,6 +20,19 @@
     <header class="site-header">
         <h1>KIMCHI VISION</h1>
         <p>AI 기반 배추 품질 검사 시스템</p>
+
+        <nav id="header-nav" class="header-nav" hidden>
+            <a href="{% url 'inspection-page' %}">검사 화면</a>
+
+            <a href="{% url 'inspections-page' %}">검사 이력</a>
+
+            <a href="{% url 'dashboard-page' %}"
+            id="dashboard-link" hidden>통계 대시보드</a>
+
+            <button type="button" id="logout-btn">
+                로그아웃
+            </button>
+        </nav>
     </header>
 
     <main class="container">

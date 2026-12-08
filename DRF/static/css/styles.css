@@ -389,3 +389,36 @@ a:hover {
         height: 260px;
     }
 }
+
+/* 공통 헤더 메뉴 */
+
+.header-nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-top: 16px;
+}
+
+.header-nav a {
+    color: #ffffff;
+    text-decoration: none;
+}
+
+.header-nav a:hover {
+    text-decoration: underline;
+}
+
+.header-nav button {
+    margin-left: auto;
+    padding: 8px 16px;
+    background-color: transparent;
+    border: 1px solid #ffffff;
+    color: #ffffff;
+}
+
+/* 숨김 상태 유지 */
+.header-nav[hidden],
+.header-nav [hidden] {
+    display: none;
+}
