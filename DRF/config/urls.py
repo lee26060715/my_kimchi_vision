@@ -5,6 +5,7 @@ from inspections.web import (
     login_page,
     signup_page,
     inspection_page,
+    inspections_page,
 )
 
 
@@ -28,4 +29,5 @@ urlpatterns = [
         inspection_page,
         name="inspection-page",
     ),
+    path("inspections/", inspections_page, name="inspections-page"),
 ]

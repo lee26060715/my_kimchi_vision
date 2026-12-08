@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}검사 이력{% endblock %}
+
+{% block content %}
+<section>
+    <h2>검사 이력</h2>
+
+    <p id="user-info">사용자 인증 확인 중...</p>
+
+    <a href="{% url 'inspection-page' %}">
+        검사 화면으로 이동
+    </a>
+
+    <!-- 1. 검사 이력 목록 -->
+    <div class="panel">
+        <h3>검사 이력 목록</h3>
+
+        <p id="history-message" role="status">
+            검사 이력을 불러오는 중입니다.
+        </p>
+
+        <div class="table-wrapper">
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>검사 번호</th>
+                        <th>검사 일시</th>
+                        <th>상태</th>
+                        <th>판정</th>
+                        <th>상세</th>
+                    </tr>
+                </thead>
+
+                <tbody id="history-body">
+                    <tr>
+                        <td colspan="5">
+                            검사 이력 조회 대기 중
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 2. 검사 상세 정보 -->
+    <div class="panel">
+        <h3>검사 상세 정보</h3>
+
+        <p id="detail-info">
+            목록에서 검사 기록을 선택해 주세요.
+        </p>
+
+        <div id="detail-result" class="result-box">
+            선택 대기 중
+        </div>
+
+        <h4>검출된 결함</h4>
+
+        <div id="detail-detections">
+            표시할 검사 결과가 없습니다.
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/api.js' %}"></script>
+<script src="{% static 'js/auth.js' %}"></script>
+<script src="{% static 'js/inspections.js' %}"></script>
+{% endblock %}

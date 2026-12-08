@@ -9,3 +9,6 @@ def signup_page(request):
 
 def inspection_page(request):
     return render(request, "inspection.html")
+
+def inspections_page(request):
+    return render(request, "inspections.html")
