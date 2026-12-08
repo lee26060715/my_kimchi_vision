@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}관리자 통계 대시보드{% endblock %}
+
+{% block content %}
+<section>
+    <h2>관리자 통계 대시보드</h2>
+
+    <p id="user-info">사용자 인증 확인 중...</p>
+
+    <nav>
+        <a href="{% url 'inspection-page' %}">검사 화면</a>
+        |
+        <a href="{% url 'inspections-page' %}">검사 이력</a>
+    </nav>
+
+    <!-- 1. 조회 조건 영역 -->
+    <div class="panel">
+        <h3>통계 조회 조건</h3>
+
+        <form id="statistics-form" class="dashboard-filters">
+            <div class="form-group">
+                <label for="start-date">시작 날짜</label>
+                <input type="date" id="start-date" required>
+            </div>
+
+            <div class="form-group">
+                <label for="end-date">종료 날짜</label>
+                <input type="date" id="end-date" required>
+            </div>
+
+            <button type="submit" id="statistics-btn" disabled>
+                조회
+            </button>
+        </form>
+
+        <p id="statistics-message" role="status">
+            통계 조회 대기 중
+        </p>
+    </div>
+
+    <!-- 2. KPI 영역 -->
+    <div class="kpi-grid">
+        <div class="panel kpi-card">
+            <h3>전체 검사 결과</h3>
+            <p id="kpi-total" class="kpi-value">-</p>
+        </div>
+
+        <div class="panel kpi-card">
+            <h3>OK</h3>
+            <p id="kpi-ok" class="kpi-value decision-ok">-</p>
+        </div>
+
+        <div class="panel kpi-card">
+            <h3>NG</h3>
+            <p id="kpi-ng" class="kpi-value decision-ng">-</p>
+        </div>
+
+        <div class="panel kpi-card">
+            <h3>UNKNOWN</h3>
+            <p id="kpi-unknown" class="kpi-value decision-unknown">-</p>
+        </div>
+
+        <div class="panel kpi-card">
+            <h3>NG 비율</h3>
+            <p id="kpi-ng-rate" class="kpi-value">-</p>
+        </div>
+
+        <div class="panel kpi-card">
+            <h3>검출 결함</h3>
+            <p id="kpi-detections" class="kpi-value">-</p>
+        </div>
+    </div>
+
+    <!-- 3. 날짜별 검사 통계 -->
+    <div class="panel">
+        <h3>날짜별 검사 통계</h3>
+
+        <div class="chart-container">
+            <canvas id="daily-chart"></canvas>
+        </div>
+    </div>
+
+    <!-- 4. 결함 유형별 통계 -->
+    <div class="panel">
+        <h3>결함 유형별 검출 통계</h3>
+
+        <div class="chart-container">
+            <canvas id="defect-chart"></canvas>
+        </div>
+    </div>
+
+    <p class="mock-notice">
+        ※ 현재 통계는 Mock 검사 데이터를 포함한 개발용 통계입니다.
+        Lakehouse 갱신 시점의 데이터를 기준으로 표시합니다.
+    </p>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/api.js' %}"></script>
+<script src="{% static 'js/auth.js' %}"></script>
+<script src="{% static 'js/dashboard.js' %}"></script>
+{% endblock %}

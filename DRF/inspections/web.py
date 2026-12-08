@@ -12,3 +12,6 @@ def inspection_page(request):
 
 def inspections_page(request):
     return render(request, "inspections.html")
+
+def dashboard_page(request):
+    return render(request, "dashboard.html")

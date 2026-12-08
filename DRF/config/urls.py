@@ -6,6 +6,7 @@ from inspections.web import (
     signup_page,
     inspection_page,
     inspections_page,
+    dashboard_page
 )
 
 
@@ -30,4 +31,5 @@ urlpatterns = [
         name="inspection-page",
     ),
     path("inspections/", inspections_page, name="inspections-page"),
+    path("dashboard/", dashboard_page, name="dashboard-page"),
 ]
