@@ -179,9 +179,8 @@ def save_inspection_result(job, payload, file_sha256):
     job.error_message = None
     job.save(update_fields=["status", "error_message"])
 
-
-# 3. 검사 업무 실행
-def run_inspection(user, device, model, sample_key):
+# 3. 검사 업무 생성
+def create_inspection_job(user, device, model, sample_key):
 
     if model.model_key not in (
         "kimchi_mock_v1",
@@ -194,7 +193,6 @@ def run_inspection(user, device, model, sample_key):
             raise ValueError("AI 서버와 호환되지 않는 모델 설정입니다.")
 
     input_ref = f"samples/{sample_key}.jpg"
-    image_path = settings.BASE_DIR / input_ref
 
     job = InspectionJob.objects.create(
         user=user,
@@ -204,9 +202,27 @@ def run_inspection(user, device, model, sample_key):
         status=InspectionJob.Status.PENDING,
     )
 
+    return job
+
+
+# 4. 검사 업무 실행
+def execute_inspection(job_id):
+
+    job = InspectionJob.objects.get(job_id=job_id)
+
+    updated = InspectionJob.objects.filter(
+        job_id=job_id,
+        status=InspectionJob.Status.PENDING,
+    ).update(status=InspectionJob.Status.STARTED)
+
+    if updated == 0:
+        return job
+
+    job.status = InspectionJob.Status.STARTED
+
     try:
-        job.status = InspectionJob.Status.STARTED
-        job.save(update_fields=["status"])
+        model = job.model
+        image_path = settings.BASE_DIR / job.input_ref
 
         file_sha256 = hashlib.sha256(
             image_path.read_bytes()
@@ -217,6 +233,9 @@ def run_inspection(user, device, model, sample_key):
 
         elif model.model_key == "kimchi_yolo_v1":
             payload = fastapi_predict(image_path)
+
+        else:
+            raise ValueError("지원하지 않는 AI 모델입니다.")
 
         validate_prediction(payload, model)
 

@@ -22,7 +22,11 @@ from .serializers import (
     InspectionJobSerializer,
     InspectionCreateSerializer,
 )
-from .services import run_inspection
+
+from django.db import transaction
+
+from .services import create_inspection_job
+from .tasks import run_inspection_task
 
 
 logger = logging.getLogger(__name__)
@@ -61,18 +65,36 @@ class InspectionViewSet(
 
         serializer.is_valid(raise_exception=True)
 
+        job = None
+
         try:
-            job = run_inspection(
-                user=request.user,
-                **serializer.validated_data,
-            )
+            with transaction.atomic():
+                job = create_inspection_job(
+                    user=request.user,
+                    **serializer.validated_data,
+                )
+
+                transaction.on_commit(
+                    lambda: run_inspection_task.delay(
+                        job.job_id
+                    )
+                )
 
         except Exception:
-            logger.exception("검사 처리 실패")
+            logger.exception("검사 업무 등록 또는 전달 실패")
+
+            if job is not None:
+                InspectionJob.objects.filter(
+                    job_id=job.job_id,
+                    status=InspectionJob.Status.PENDING,
+                ).update(
+                    status=InspectionJob.Status.FAILED,
+                    error_message="검사 업무 전달에 실패했습니다.",
+                )
 
             return Response(
                 {
-                    "detail": "검사 처리 중 오류가 발생했습니다."
+                    "detail": "검사 요청 처리 중 오류가 발생했습니다."
                 },
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
@@ -81,7 +103,7 @@ class InspectionViewSet(
 
         return Response(
             output_serializer.data,
-            status=status.HTTP_201_CREATED,
+            status=status.HTTP_202_ACCEPTED,
         )
 
     @action(detail=True, methods=["get"])

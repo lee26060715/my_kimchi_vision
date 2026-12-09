@@ -252,6 +252,56 @@ function drawBoundingBoxes(detections) {
     bboxCanvas.hidden = false;
 }
 
+// 검사 상태 반복 조회
+async function pollInspection(jobId) {
+
+    const maxAttempts = 60;
+    const interval = 1000;
+
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+
+        await new Promise(
+            (resolve) => setTimeout(resolve, interval)
+        );
+
+        const response = await apiFetch(
+            `/api/v1/inspections/${jobId}/`
+        );
+
+        if (!response.ok) {
+            throw new Error("검사 상태 조회에 실패했습니다.");
+        }
+
+        const job = await response.json();
+
+        if (job.status === "SUCCESS") {
+            return job;
+        }
+
+        if (job.status === "FAILED") {
+            throw new Error(
+                job.error_message || "검사 처리에 실패했습니다."
+            );
+        }
+
+        if (job.status === "PENDING") {
+            inspectionMessage.textContent =
+                "검사 대기 중... 검사 번호: " + jobId;
+
+        } else if (job.status === "STARTED") {
+            inspectionMessage.textContent =
+                "AI 검사 진행 중... 검사 번호: " + jobId;
+
+        } else {
+            throw new Error("알 수 없는 검사 상태입니다.");
+        }
+    }
+
+    throw new Error(
+        "검사 결과 대기시간을 초과했습니다. 검사 이력에서 확인해주세요."
+    );
+}
+
 // 5. 검사 시작 버튼 (API-03)
 analyzeBtn.addEventListener("click", async () => {
 
@@ -293,7 +343,13 @@ analyzeBtn.addEventListener("click", async () => {
             throw new Error("검사 요청 실패");
         }
 
-        const job = await response.json();
+        const acceptedJob = await response.json();
+
+        inspectionMessage.textContent =
+            "검사가 접수되었습니다. 검사 번호: "
+            + acceptedJob.id;
+
+        const job = await pollInspection(acceptedJob.id);
 
         renderResult(job);
         await renderInspectionImage(job);
@@ -307,7 +363,7 @@ analyzeBtn.addEventListener("click", async () => {
         inspectionMessage.textContent = error.message;
         inspectionMessage.className = "message-error";
 
-        resultText.textContent = "검사 실패";
+        resultText.textContent = "결과 확인 실패";
         resultText.className = "result-box";
         resultDetails.textContent = "결과를 표시할 수 없습니다.";
 
