@@ -149,3 +149,6 @@ SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=10),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
 }
+
+AI_SERVER_URL = "http://127.0.0.1:8001"
+AI_SERVER_TIMEOUT = 30

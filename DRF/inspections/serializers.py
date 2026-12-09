@@ -109,9 +109,12 @@ class InspectionCreateSerializer(serializers.Serializer):
         return value
     
     def validate_model_id(self, value):
-        if value.model_key != "kimchi_mock_v1":
+        if value.model_key not in (
+            "kimchi_mock_v1",
+            "kimchi_yolo_v1",
+        ):
             raise serializers.ValidationError(
-                "현재는 Mock 모델만 지원합니다."
+                "지원하지 않는 AI 모델입니다."
             )
 
         return value

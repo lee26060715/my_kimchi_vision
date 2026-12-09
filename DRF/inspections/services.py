@@ -1,4 +1,6 @@
 import hashlib
+import math
+import requests
 
 from django.conf import settings
 from django.db import transaction
@@ -36,6 +38,96 @@ def mock_predict(model):
         ],
     }
 
+# 실제 AI 추론
+def fastapi_predict(image_path):
+
+    url = f"{settings.AI_SERVER_URL}/predict/image"
+
+    with image_path.open("rb") as image_file:
+        response = requests.post(
+            url,
+            files={
+                "file": (
+                    image_path.name,
+                    image_file,
+                    "image/jpeg",
+                )
+            },
+            timeout=settings.AI_SERVER_TIMEOUT,
+        )
+
+    response.raise_for_status()
+
+    return response.json()
+
+# 추론 응답 검증
+def validate_prediction(payload, model):
+
+    if not isinstance(payload, dict):
+        raise ValueError("잘못된 추론 응답 형식입니다.")
+
+    if payload.get("model_key") != model.model_key:
+        raise ValueError("요청 모델과 응답 모델이 일치하지 않습니다.")
+
+    inference_ms = payload["inference_ms"]
+
+    if inference_ms is None:
+        if model.model_key != "kimchi_mock_v1":
+            raise ValueError("추론 시간이 누락되었습니다.")
+    elif (
+        type(inference_ms) not in (int, float)
+        or not math.isfinite(inference_ms)
+        or inference_ms < 0
+    ):
+        raise ValueError("잘못된 추론 시간입니다.")
+
+    detections = payload.get("detections")
+
+    if not isinstance(detections, list):
+        raise ValueError("잘못된 검출 결과 형식입니다.")
+
+    valid_classes = set(
+        DefectClass.objects.values_list("class_name", flat=True)
+    )
+
+    for detection in detections:
+
+        if not isinstance(detection, dict):
+            raise ValueError("잘못된 검출 객체 형식입니다.")
+
+        class_name = detection.get("class_name")
+        confidence = detection.get("confidence")
+        bbox = detection.get("bbox")
+
+        if (
+            not isinstance(class_name, str)
+            or class_name not in valid_classes
+            or class_name == "rubber_glove_unused"
+        ):
+            raise ValueError("지원하지 않는 검출 클래스입니다.")
+
+        if (
+            type(confidence) not in (int, float)
+            or not math.isfinite(confidence)
+            or not 0 <= confidence <= 1
+        ):
+            raise ValueError("잘못된 신뢰도 값입니다.")
+
+        if (
+            not isinstance(bbox, list)
+            or len(bbox) != 4
+            or any(
+                type(v) not in (int, float)
+                or not math.isfinite(v)
+                for v in bbox
+            )
+        ):
+            raise ValueError("잘못된 BBox 형식입니다.")
+
+        x1, y1, x2, y2 = bbox
+
+        if not (0 <= x1 < x2 and 0 <= y1 < y2):
+            raise ValueError("잘못된 BBox 좌표입니다.")
 
 # 2. 검사 결과 저장
 @transaction.atomic
@@ -91,8 +183,15 @@ def save_inspection_result(job, payload, file_sha256):
 # 3. 검사 업무 실행
 def run_inspection(user, device, model, sample_key):
 
-    if model.model_key != "kimchi_mock_v1":
-        raise ValueError("현재는 Mock 모델만 지원합니다.")
+    if model.model_key not in (
+        "kimchi_mock_v1",
+        "kimchi_yolo_v1",
+    ):
+        raise ValueError("지원하지 않는 AI 모델입니다.")
+
+    if model.model_key == "kimchi_yolo_v1":
+        if model.imgsz != 1280 or not 0.25 <= model.conf <= 1:
+            raise ValueError("AI 서버와 호환되지 않는 모델 설정입니다.")
 
     input_ref = f"samples/{sample_key}.jpg"
     image_path = settings.BASE_DIR / input_ref
@@ -113,7 +212,13 @@ def run_inspection(user, device, model, sample_key):
             image_path.read_bytes()
         ).hexdigest()
 
-        payload = mock_predict(model)
+        if model.model_key == "kimchi_mock_v1":
+            payload = mock_predict(model)
+
+        elif model.model_key == "kimchi_yolo_v1":
+            payload = fastapi_predict(image_path)
+
+        validate_prediction(payload, model)
 
         save_inspection_result(
             job,
