@@ -4,6 +4,7 @@ from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 
 from inspections.models import DefectClass
+from inspections.mart_utils import load_operational_data
 
 
 class Command(BaseCommand):
@@ -16,13 +17,9 @@ class Command(BaseCommand):
 
         gold_dir.mkdir(parents=True, exist_ok=True)
 
-        # 1. Silver 데이터 읽기
-        events = pd.read_parquet(
-            silver_dir / "inference_events.parquet"
-        )
-
-        detections = pd.read_parquet(
-            silver_dir / "detection_results.parquet"
+        # 1. 실제 검사 데이터 읽기
+        events, detections = load_operational_data(
+            silver_dir
         )
 
         # 2. 결함 유형 정보 조회

@@ -2,6 +2,7 @@ import pandas as pd
 
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
+from inspections.mart_utils import load_operational_data
 
 
 class Command(BaseCommand):
@@ -12,12 +13,8 @@ class Command(BaseCommand):
         silver_dir = lakehouse_dir / "silver"
         gold_dir = lakehouse_dir / "gold"
 
-        events = pd.read_parquet(
-            silver_dir / "inference_events.parquet"
-        )
-
-        detections = pd.read_parquet(
-            silver_dir / "detection_results.parquet"
+        events, detections = load_operational_data(
+            silver_dir
         )
 
         daily = pd.read_parquet(

@@ -54,6 +54,14 @@ async function loadModels() {
     const models = await response.json();
 
     fillSelect(modelSelect, models);
+
+    const defaultModel = models.find(
+        (model) => model.model_key === "kimchi_yolo_v1"
+    );
+
+    if (defaultModel) {
+        modelSelect.value = String(defaultModel.id);
+    }
 }
 
 

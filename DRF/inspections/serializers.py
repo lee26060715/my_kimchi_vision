@@ -145,7 +145,7 @@ class AIModelSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = AIModel
-        fields = ("id", "name")
+        fields = ("id", "name", "model_key")
 
 class StatisticsQuerySerializer(serializers.Serializer):
     start_date = serializers.DateField()
