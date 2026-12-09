@@ -1,5 +1,6 @@
 from rest_framework import serializers
 from django.conf import settings
+from django.urls import reverse
 from .models import Device, AIModel
 
 from .models import (
@@ -67,8 +68,10 @@ class InspectionJobSerializer(serializers.ModelSerializer):
     )
 
     def get_image_path(self, obj):
-        # 인증된 이미지 제공 기능 구현 전까지 null 반환
-        return None
+        return reverse(
+            "inspection-image",
+            kwargs={"pk": obj.job_id},
+        )
 
     class Meta:
         model = InspectionJob

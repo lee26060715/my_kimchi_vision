@@ -7,6 +7,13 @@ const inspectionMessage = document.getElementById("inspection-message");
 
 const resultText = document.getElementById("result-text");
 const resultDetails = document.getElementById("result-details");
+const imagePlaceholder = document.getElementById("image-placeholder");
+const imageMessage = document.getElementById("image-message");
+const imageContainer = document.getElementById("image-container");
+const inspectionImage = document.getElementById("inspection-image");
+const bboxCanvas = document.getElementById("bbox-canvas");
+
+let imageObjectUrl = null;
 
 
 // 1. 선택 목록 생성
@@ -88,6 +95,154 @@ function renderResult(job) {
     });
 }
 
+// 검사 이미지 초기화
+function clearInspectionImage() {
+    inspectionImage.removeAttribute("src");
+
+    if (imageObjectUrl) {
+        URL.revokeObjectURL(imageObjectUrl);
+        imageObjectUrl = null;
+    }
+
+    bboxCanvas.hidden = true;
+    imageContainer.hidden = true;
+    imagePlaceholder.hidden = false;
+
+    imageMessage.textContent =
+        "검사를 시작하면 이미지가 표시됩니다.";
+}
+
+
+// 검사 이미지 출력
+async function renderInspectionImage(job) {
+    clearInspectionImage();
+
+    if (!job.image_path) {
+        imageMessage.textContent = "검사 이미지가 없습니다.";
+        return;
+    }
+
+    try {
+        const response = await apiFetch(job.image_path);
+
+        if (!response.ok) {
+            throw new Error("검사 이미지 조회 실패");
+        }
+
+        const blob = await response.blob();
+
+        imageObjectUrl = URL.createObjectURL(blob);
+
+        inspectionImage.src = imageObjectUrl;
+
+        await inspectionImage.decode();
+
+        imagePlaceholder.hidden = true;
+        imageContainer.hidden = false;
+
+        if (job.result) {
+            drawBoundingBoxes(job.result.detections);
+        }        
+
+    } catch (error) {
+        clearInspectionImage();
+
+        imageMessage.textContent =
+            "검사 이미지를 표시할 수 없습니다.";
+
+        console.error(error);
+    }
+}
+
+// 검출 결과 BBox 출력
+function drawBoundingBoxes(detections) {
+    bboxCanvas.width = inspectionImage.naturalWidth;
+    bboxCanvas.height = inspectionImage.naturalHeight;
+
+    const ctx = bboxCanvas.getContext("2d");
+
+    ctx.clearRect(
+        0,
+        0,
+        bboxCanvas.width,
+        bboxCanvas.height
+    );
+
+    const lineWidth = Math.max(
+        2,
+        bboxCanvas.width / 250
+    );
+
+    const fontSize = Math.max(
+        14,
+        bboxCanvas.width / 50
+    );
+
+    ctx.lineWidth = lineWidth;
+    ctx.font = `bold ${fontSize}px sans-serif`;
+    ctx.textBaseline = "top";
+
+    detections.forEach((detection) => {
+        const [x1, y1, x2, y2] = detection.bbox;
+
+        const width = x2 - x1;
+        const height = y2 - y1;
+
+        const confidence =
+            (detection.confidence * 100).toFixed(1);
+
+        const label =
+            `${detection.class_name} ${confidence}%`;
+
+        // BBox 테두리
+        ctx.strokeStyle = "#dc2626";
+
+        ctx.strokeRect(
+            x1,
+            y1,
+            width,
+            height
+        );
+
+        // 라벨 배경
+        const padding = fontSize * 0.2;
+        const labelWidth =
+            ctx.measureText(label).width + padding * 2;
+
+        const labelHeight =
+            fontSize + padding * 2;
+
+        const labelX = Math.max(
+            0,
+            Math.min(x1, bboxCanvas.width - labelWidth)
+        );
+
+        const labelY = Math.max(
+            0,
+            y1 - labelHeight
+        );
+
+        ctx.fillStyle = "#dc2626";
+
+        ctx.fillRect(
+            labelX,
+            labelY,
+            labelWidth,
+            labelHeight
+        );
+
+        // 클래스명 및 신뢰도
+        ctx.fillStyle = "#ffffff";
+
+        ctx.fillText(
+            label,
+            labelX + padding,
+            labelY + padding
+        );
+    });
+
+    bboxCanvas.hidden = false;
+}
 
 // 5. 검사 시작 버튼 (API-03)
 analyzeBtn.addEventListener("click", async () => {
@@ -101,6 +256,7 @@ analyzeBtn.addEventListener("click", async () => {
     }
 
     analyzeBtn.disabled = true;
+    clearInspectionImage();
 
     inspectionMessage.textContent = "검사 진행 중...";
     inspectionMessage.className = "";
@@ -132,6 +288,7 @@ analyzeBtn.addEventListener("click", async () => {
         const job = await response.json();
 
         renderResult(job);
+        await renderInspectionImage(job);
 
         inspectionMessage.textContent =
             "검사가 완료되었습니다. 검사 번호: " + job.id;

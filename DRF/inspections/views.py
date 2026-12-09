@@ -1,6 +1,9 @@
 import pandas as pd
 
 from django.conf import settings
+from django.http import FileResponse
+from rest_framework.decorators import action
+from rest_framework.exceptions import NotFound
 from rest_framework.views import APIView
 from rest_framework.permissions import IsAdminUser
 
@@ -80,6 +83,35 @@ class InspectionViewSet(
             output_serializer.data,
             status=status.HTTP_201_CREATED,
         )
+
+    @action(detail=True, methods=["get"])
+    def image(self, request, pk=None):
+
+        job = self.get_object()
+
+        samples_dir = (
+            settings.BASE_DIR / "samples"
+        ).resolve()
+
+        image_path = (
+            settings.BASE_DIR / job.input_ref
+        ).resolve()
+
+        if (
+            not image_path.is_relative_to(samples_dir)
+            or image_path.suffix.lower() != ".jpg"
+            or not image_path.is_file()
+        ):
+            raise NotFound("검사 이미지가 존재하지 않습니다.")
+
+        response = FileResponse(
+            image_path.open("rb"),
+            content_type="image/jpeg",
+        )
+
+        response["Cache-Control"] = "private, no-store"
+
+        return response
 
 class DeviceViewSet(
     mixins.ListModelMixin,

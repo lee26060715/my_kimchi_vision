@@ -47,12 +47,14 @@
         <div class="panel">
             <h3>검사 이미지</h3>
 
-            <div class="image-placeholder">
-                <p>이미지 표시 연동 예정</p>
+            <div id="image-placeholder" class="image-placeholder">
+                <p id="image-message">검사를 시작하면 이미지가 표시됩니다.</p>
             </div>
 
-            <img id="inspection-image" alt="검사 이미지" hidden>
-            <canvas id="bbox-canvas" hidden></canvas>
+            <div id="image-container" class="image-container" hidden>
+                <img id="inspection-image" alt="검사 이미지">
+                <canvas id="bbox-canvas" hidden></canvas>
+            </div>
         </div>
 
         <div class="panel">
@@ -72,7 +74,8 @@
     </div>
 
     <p class="mock-notice">
-        ※ 현재 Mock 모델을 사용하는 테스트 환경입니다.
+        ※ Mock 모델은 개발 및 검증용이며, YOLO 모델은 실제 이미지 추론을 수행합니다.
+        검사 결과는 AI 모델의 예측값으로 실제 품질을 보증하지 않습니다.
     </p>
 
 </section>
