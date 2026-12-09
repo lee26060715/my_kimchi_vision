@@ -25,6 +25,72 @@ services:
       timeout: 5s
       retries: 5
 
+  fastapi:
+    image: kimchi-ai:local
+    build:
+      context: ../ai-server
+    container_name: kimchi_fastapi
+    gpus: all
+    volumes:
+      - ../ai-server/models:/app/models:ro
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health')"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+  django:
+    image: kimchi-backend:local
+    build:
+      context: .
+    container_name: kimchi_django
+    env_file:
+      - .env
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      CELERY_BROKER_URL: redis://redis:6379/0
+      AI_SERVER_URL: http://fastapi:8001
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./samples:/app/samples:ro
+      - ./lakehouse:/app/lakehouse
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      fastapi:
+        condition: service_healthy
+    command: python manage.py runserver 0.0.0.0:8000
+
+  celery:
+    image: kimchi-backend:local
+    container_name: kimchi_celery
+    env_file:
+      - .env
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      CELERY_BROKER_URL: redis://redis:6379/0
+      AI_SERVER_URL: http://fastapi:8001
+    volumes:
+      - ./samples:/app/samples:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      fastapi:
+        condition: service_healthy
+    command: celery -A config worker --loglevel=info --concurrency=1
+
 volumes:
   postgres_data:
     name: kimchi_postgres_data

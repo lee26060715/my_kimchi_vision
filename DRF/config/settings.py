@@ -30,7 +30,7 @@ SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
 
 
 # Application definition
@@ -150,7 +150,10 @@ SIMPLE_JWT = {
     "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
 }
 
-AI_SERVER_URL = "http://127.0.0.1:8001"
+AI_SERVER_URL = os.getenv(
+    "AI_SERVER_URL",
+    "http://127.0.0.1:8001",
+)
 AI_SERVER_TIMEOUT = 30
 
 # Celery
