@@ -1,6 +1,7 @@
 import pandas as pd
 
 from inspections.models import AIModel
+from inspections.model_utils import MOCK_MODEL_KEY
 
 
 def load_operational_data(silver_dir):
@@ -16,14 +17,16 @@ def load_operational_data(silver_dir):
         silver_dir / "detection_results.parquet"
     )
 
-    # 1. 실제 YOLO 모델 ID 조회
-    model = AIModel.objects.get(
-        model_key="kimchi_yolo_v1"
+    # 1. Mock을 제외한 실제 AI 모델 ID 조회
+    model_ids = list(
+        AIModel.objects.exclude(
+            model_key=MOCK_MODEL_KEY
+        ).values_list("model_id", flat=True)
     )
 
     # 2. 실제 모델의 성공한 검사 기록 선택
     jobs = jobs.loc[
-        (jobs["model_id"] == model.model_id)
+        jobs["model_id"].isin(model_ids)
         & (jobs["status"] == "SUCCESS")
     ]
 

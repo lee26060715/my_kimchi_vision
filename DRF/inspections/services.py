@@ -4,6 +4,7 @@ import requests
 
 from django.conf import settings
 from django.db import transaction
+from .model_utils import MOCK_MODEL_KEY, validate_ai_model
 
 from .models import (
     InspectionJob,
@@ -72,7 +73,7 @@ def validate_prediction(payload, model):
     inference_ms = payload["inference_ms"]
 
     if inference_ms is None:
-        if model.model_key != "kimchi_mock_v1":
+        if model.model_key != MOCK_MODEL_KEY:
             raise ValueError("추론 시간이 누락되었습니다.")
     elif (
         type(inference_ms) not in (int, float)
@@ -151,10 +152,15 @@ def save_inspection_result(job, payload, file_sha256):
         inference_ms=payload["inference_ms"],
     )
 
+    defect_classes = {
+        defect_class.class_name: defect_class
+        for defect_class in DefectClass.objects.all()
+    }
+
     for detection in detections:
-        defect_class = DefectClass.objects.get(
-            class_name=detection["class_name"]
-        )
+        defect_class = defect_classes[
+            detection["class_name"]
+        ]
 
         x1, y1, x2, y2 = detection["bbox"]
 
@@ -182,15 +188,7 @@ def save_inspection_result(job, payload, file_sha256):
 # 3. 검사 업무 생성
 def create_inspection_job(user, device, model, sample_key):
 
-    if model.model_key not in (
-        "kimchi_mock_v1",
-        "kimchi_yolo_v1",
-    ):
-        raise ValueError("지원하지 않는 AI 모델입니다.")
-
-    if model.model_key == "kimchi_yolo_v1":
-        if model.imgsz != 1280 or not 0.25 <= model.conf <= 1:
-            raise ValueError("AI 서버와 호환되지 않는 모델 설정입니다.")
+    validate_ai_model(model)
 
     input_ref = f"samples/{sample_key}.jpg"
 
@@ -222,20 +220,19 @@ def execute_inspection(job_id):
 
     try:
         model = job.model
+        validate_ai_model(model)
+
         image_path = settings.BASE_DIR / job.input_ref
 
         file_sha256 = hashlib.sha256(
             image_path.read_bytes()
         ).hexdigest()
 
-        if model.model_key == "kimchi_mock_v1":
+        if model.model_key == MOCK_MODEL_KEY:
             payload = mock_predict(model)
 
-        elif model.model_key == "kimchi_yolo_v1":
-            payload = fastapi_predict(image_path)
-
         else:
-            raise ValueError("지원하지 않는 AI 모델입니다.")
+            payload = fastapi_predict(image_path)
 
         validate_prediction(payload, model)
 

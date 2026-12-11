@@ -156,6 +156,19 @@ AI_SERVER_URL = os.getenv(
 )
 AI_SERVER_TIMEOUT = 30
 
+AI_MODEL_KEY = os.getenv(
+    "AI_MODEL_KEY",
+    "kimchi_yolo_v1",
+)
+
+AI_MODEL_IMGSZ = int(
+    os.getenv("AI_MODEL_IMGSZ", "1280")
+)
+
+AI_MODEL_CONF = float(
+    os.getenv("AI_MODEL_CONF", "0.25")
+)
+
 # Celery
 CELERY_BROKER_URL = os.getenv(
     "CELERY_BROKER_URL",

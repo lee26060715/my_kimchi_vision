@@ -2,6 +2,7 @@ from rest_framework import serializers
 from django.conf import settings
 from django.urls import reverse
 from .models import Device, AIModel
+from .model_utils import validate_ai_model
 
 from .models import (
     InspectionJob,
@@ -112,13 +113,10 @@ class InspectionCreateSerializer(serializers.Serializer):
         return value
     
     def validate_model_id(self, value):
-        if value.model_key not in (
-            "kimchi_mock_v1",
-            "kimchi_yolo_v1",
-        ):
-            raise serializers.ValidationError(
-                "지원하지 않는 AI 모델입니다."
-            )
+        try:
+            validate_ai_model(value)
+        except ValueError as exc:
+            raise serializers.ValidationError(str(exc))
 
         return value
 
@@ -143,9 +141,19 @@ class AIModelSerializer(serializers.ModelSerializer):
         source="model_name", read_only=True
     )
 
+    is_operational = serializers.SerializerMethodField()
+
+    def get_is_operational(self, obj):
+        return obj.model_key == settings.AI_MODEL_KEY
+
     class Meta:
         model = AIModel
-        fields = ("id", "name", "model_key")
+        fields = (
+            "id",
+            "name",
+            "model_key",
+            "is_operational",
+        )
 
 class StatisticsQuerySerializer(serializers.Serializer):
     start_date = serializers.DateField()

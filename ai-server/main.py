@@ -1,4 +1,5 @@
 import logging
+import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -7,12 +8,18 @@ from PIL import Image, UnidentifiedImageError
 from ultralytics import YOLO
 
 BASE_DIR = Path(__file__).resolve().parent
-MODEL_PATH = BASE_DIR / "models" / "final_best.pt"
 
-MODEL_KEY = "kimchi_yolo_v1"
+MODEL_PATH = Path(
+    os.getenv(
+        "AI_MODEL_PATH",
+        str(BASE_DIR / "models" / "final_best.pt")
+    )
+)
 
-IMGSZ = 1280
-CONF = 0.25
+MODEL_KEY = os.getenv("AI_MODEL_KEY", "kimchi_yolo_v1")
+
+IMGSZ = int(os.getenv("AI_MODEL_IMGSZ", "1280"))
+CONF = float(os.getenv("AI_MODEL_CONF", "0.25"))
 DEVICE = 0
 
 

@@ -56,7 +56,7 @@ async function loadModels() {
     fillSelect(modelSelect, models);
 
     const defaultModel = models.find(
-        (model) => model.model_key === "kimchi_yolo_v1"
+        (model) => model.is_operational === true
     );
 
     if (defaultModel) {

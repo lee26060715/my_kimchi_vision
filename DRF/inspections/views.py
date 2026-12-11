@@ -26,6 +26,7 @@ from .serializers import (
 from django.db import transaction
 
 from .services import create_inspection_job
+from .model_utils import MOCK_MODEL_KEY, validate_ai_model
 from .tasks import run_inspection_task
 
 
@@ -149,10 +150,29 @@ class AIModelViewSet(
     mixins.ListModelMixin,
     viewsets.GenericViewSet,
 ):
-    queryset = AIModel.objects.all().order_by("model_id")
     serializer_class = AIModelSerializer
     permission_classes = [IsAuthenticated]
     pagination_class = None
+
+    def get_queryset(self):
+        models = AIModel.objects.filter(
+            model_key__in=[
+                MOCK_MODEL_KEY,
+                settings.AI_MODEL_KEY,
+            ]
+        ).order_by("model_id")
+
+        valid_ids = []
+
+        for model in models:
+            try:
+                validate_ai_model(model)
+            except ValueError:
+                continue
+
+            valid_ids.append(model.model_id)
+
+        return models.filter(model_id__in=valid_ids)
 
 class DailyStatisticsView(APIView):
     permission_classes = [IsAdminUser]

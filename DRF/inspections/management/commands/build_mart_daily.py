@@ -1,5 +1,3 @@
-import pandas as pd
-
 from django.conf import settings
 from django.core.management.base import BaseCommand
 from inspections.mart_utils import load_operational_data
