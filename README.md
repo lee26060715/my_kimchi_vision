@@ -59,6 +59,21 @@ Gold는 성공한 비Mock 모델 결과의 수동 스냅샷. 검사 직후 자�
 ## 모델 교체
 Compose 환경변수 AI_MODEL_PATH(기본 /app/models/final_best.pt), AI_MODEL_KEY(kimchi_yolo_v1), AI_MODEL_IMGSZ(1280), AI_MODEL_CONF(0.25). 새 가중치를 승인된 models 경로에 배치하고 DB 모델을 등록한다. imgsz 일치, DB conf >= AI 서버 conf 및 <=1 필요. Django/Celery/FastAPI 설정 일치 확인 후 `docker compose up -d`로 변경 적용. 실제 신규 모델은 전체 검사 및 저장 검증 필요. 기존 모델 기록을 임의 수정하지 않는다.
 
+## 실제 실행 화면
+
+### YOLO 검사 결과 (Job 36)
+![검사 결과](docs/images/scr03_inspection.png)
+
+ ※자료 제공 기업과의 협약에 따라 실제 검사 이미지는 공개하지 않으며, 검사 이미지 영역은 설명용 삽화로 대체하였다.
+
+### 관리자 통계 (2026-12-09~11)
+![관리자 통계](docs/images/scr05_dashboard.png)
+
+### Docker 통합 실행
+![Docker 실행](docs/images/tc36_docker_ps.png)
+
+전체 화면 및 데이터 검증 증빙은 아래 산출물에서 확인할 수 있다.
+
 ## 산출물
 - [기능정의서](docs/01_기능정의서.md)
 - [ERD](docs/02_ERD.md)
@@ -69,4 +84,4 @@ Compose 환경변수 AI_MODEL_PATH(기본 /app/models/final_best.pt), AI_MODEL_K
 - [공통개발규약](docs/07_공통개발규약.md)
 
 ## 검증 및 한계
-기존 기록 기준 42항목(38 PASS, 2 PARTIAL, 2 NOT TESTED). Silver 16/16, Gold 10/10. 정상 이미지 OK, 실제 개선 모델 전체 연동, 관리자 전체 CRUD는 미검증 또는 부분 검증. 등록 샘플만 지원, 자동 Mart 갱신/실시간 카메라/서버 JWT 폐기 미구현. 화면/Figma 증빙은 추가 확보 필요. 로컬 개발용 설정이며 생산 배포용 보안 구성은 별도다.
+기존 기록 기준 42항목(38 PASS, 2 PARTIAL, 2 NOT TESTED). Silver 16/16, Gold 10/10. 정상 이미지 OK, 실제 개선 모델 전체 연동, 관리자 전체 CRUD는 미검증 또는 부분 검증. 등록 샘플만 지원, 자동 Mart 갱신/실시간 카메라/서버 JWT 폐기 미구현. 실행 화면 및 터미널 증빙은 2026-12-11 확보했다. Figma는 초기 DB 설계에만 사용했다. 로컬 개발용 설정이며 생산 배포용 보안 구성은 별도다.

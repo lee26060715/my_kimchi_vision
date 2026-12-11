@@ -79,3 +79,8 @@ Thumbs.db
 /AI/prj08/reports/
 /AI/prj08/splits/
 **/git_commit_log.md
+
+# Documentation evidence images
+!/docs/
+!/docs/images/
+!/docs/images/*.png

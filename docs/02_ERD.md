@@ -273,3 +273,11 @@ flowchart TD
  C --> A
 ```
 Gold는 DB 테이블이 아니라 파일 스냅샷이다. 날짜는 Event.recorded_at의 KST 날짜. 유형별 Mart는 DB DefectClass와 결합한다.
+
+## 초기 DB 설계 자료
+
+프로젝트 착수 단계에서 Figma를 활용하여 주요 엔터티와 데이터 간 관계를 설계하였다.
+
+아래 이미지는 초기 설계 자료이며, 최종 구현된 데이터베이스 구조는 본 문서의 논리 및 물리 ERD를 기준으로 한다.
+
+![Figma 초기 DB 기본설계](images/figma_db_initial.png)
